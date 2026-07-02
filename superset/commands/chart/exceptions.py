@@ -21,11 +21,16 @@ from superset.commands.exceptions import (
     CommandException,
     CommandInvalidError,
     CreateFailedError,
+    DashboardsNotFoundValidationError,
+    DatabaseNotFoundValidationError,
     DeleteFailedError,
     ForbiddenError,
     ImportFailedError,
     UpdateFailedError,
 )
+
+# Re-export shared validation errors for backwards compatibility
+__all__ = ["DatabaseNotFoundValidationError", "DashboardsNotFoundValidationError"]
 
 
 class TimeRangeAmbiguousError(ValidationError):
@@ -71,24 +76,6 @@ class TimeDeltaAmbiguousError(ValidationError):
             ),
             field_name="time_range",
         )
-
-
-class DatabaseNotFoundValidationError(ValidationError):
-    """
-    Marshmallow validation error for database does not exist
-    """
-
-    def __init__(self) -> None:
-        super().__init__(_("Database does not exist"), field_name="database")
-
-
-class DashboardsNotFoundValidationError(ValidationError):
-    """
-    Marshmallow validation error for dashboards don't exist
-    """
-
-    def __init__(self) -> None:
-        super().__init__(_("Dashboards do not exist"), field_name="dashboards")
 
 
 class DatasourceTypeUpdateRequiredValidationError(ValidationError):

@@ -23,20 +23,16 @@ from superset.commands.exceptions import (
     CommandException,
     CommandInvalidError,
     CreateFailedError,
+    DatabaseNotFoundValidationError,
     ForbiddenError,
     ValidationError,
 )
+
+# Re-export shared validation error for backwards compatibility
+__all__ = ["DatabaseNotFoundValidationError"]
+
 from superset.exceptions import SupersetError, SupersetErrorsException
 from superset.reports.models import ReportScheduleType
-
-
-class DatabaseNotFoundValidationError(ValidationError):
-    """
-    Marshmallow validation error for database does not exist
-    """
-
-    def __init__(self) -> None:
-        super().__init__(_("Database does not exist"), field_name="database")
 
 
 class ReportScheduleDatabaseNotAllowedValidationError(ValidationError):

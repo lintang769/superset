@@ -14,32 +14,16 @@
 # KIND, either express or implied.  See the License for the
 # specific language governing permissions and limitations
 # under the License.
-import logging
-from functools import partial
-
-from superset.commands.base import BaseCommand
-from superset.commands.dashboard.exceptions import (
-    DashboardUnfaveError,
-)
+from superset.commands.dashboard.exceptions import DashboardUnfaveError
+from superset.commands.favorite import BaseRemoveFavoriteCommand
 from superset.daos.dashboard import DashboardDAO
-from superset.models.dashboard import Dashboard
-from superset.utils.decorators import on_error, transaction
-
-logger = logging.getLogger(__name__)
 
 
-class DelFavoriteDashboardCommand(BaseCommand):
-    def __init__(self, dashboard_id: int) -> None:
-        self._dashboard_id = dashboard_id
-        self._dashboard: Dashboard | None = None
-
-    @transaction(on_error=partial(on_error, reraise=DashboardUnfaveError))
-    def run(self) -> None:
-        self.validate()
-        if self._dashboard:
-            return DashboardDAO.remove_favorite(self._dashboard)
+class DelFavoriteDashboardCommand(BaseRemoveFavoriteCommand):
+    dao = DashboardDAO
+    not_found_error = DashboardUnfaveError
+    unfave_error = DashboardUnfaveError
 
     def validate(self) -> None:
-        # Raises DashboardNotFoundError or DashboardAccessDeniedError
-        dashboard = DashboardDAO.get_by_id_or_slug(self._dashboard_id)
-        self._dashboard = dashboard
+        dashboard = DashboardDAO.get_by_id_or_slug(self._resource_id)
+        self._resource = dashboard

@@ -105,6 +105,24 @@ class ImportFailedError(CommandException):
     message = "Import failed for an unknown reason"
 
 
+class DatabaseNotFoundValidationError(ValidationError):
+    """
+    Marshmallow validation error for database does not exist
+    """
+
+    def __init__(self) -> None:
+        super().__init__([_("Database does not exist")], field_name="database")
+
+
+class DashboardsNotFoundValidationError(ValidationError):
+    """
+    Marshmallow validation error for dashboards don't exist
+    """
+
+    def __init__(self) -> None:
+        super().__init__([_("Dashboards do not exist")], field_name="dashboards")
+
+
 class OwnersNotFoundValidationError(ValidationError):
     status = 422
 
