@@ -14,35 +14,12 @@
 # KIND, either express or implied.  See the License for the
 # specific language governing permissions and limitations
 # under the License.
-import logging
-from functools import partial
-
-from superset.commands.base import BaseCommand
-from superset.commands.chart.exceptions import (
-    ChartFaveError,
-    ChartNotFoundError,
-)
+from superset.commands.chart.exceptions import ChartFaveError, ChartNotFoundError
+from superset.commands.favorite import BaseAddFavoriteCommand
 from superset.daos.chart import ChartDAO
-from superset.models.slice import Slice
-from superset.utils.decorators import on_error, transaction
-
-logger = logging.getLogger(__name__)
 
 
-class AddFavoriteChartCommand(BaseCommand):
-    def __init__(self, chart_id: int) -> None:
-        self._chart_id = chart_id
-        self._chart: Slice | None = None
-
-    @transaction(on_error=partial(on_error, reraise=ChartFaveError))
-    def run(self) -> None:
-        self.validate()
-        if self._chart:
-            return ChartDAO.add_favorite(self._chart)
-
-    def validate(self) -> None:
-        chart = ChartDAO.find_by_id(self._chart_id)
-        if not chart:
-            raise ChartNotFoundError()
-
-        self._chart = chart
+class AddFavoriteChartCommand(BaseAddFavoriteCommand):
+    dao = ChartDAO
+    not_found_error = ChartNotFoundError
+    fave_error = ChartFaveError
