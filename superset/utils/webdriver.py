@@ -529,12 +529,12 @@ class WebDriverSelenium(WebDriverProxy):
         # and catch-all exceptions
         try:
             retry_call(driver.close, max_tries=tries)
-        except Exception:  # pylint: disable=broad-except  # noqa: S110
-            pass
+        except Exception:  # pylint: disable=broad-except
+            logger.debug("Failed to close Selenium driver", exc_info=True)
         try:
             driver.quit()
-        except Exception:  # pylint: disable=broad-except  # noqa: S110
-            pass
+        except Exception:  # pylint: disable=broad-except
+            logger.debug("Failed to quit Selenium driver", exc_info=True)
 
     @staticmethod
     def find_unexpected_errors(driver: WebDriver) -> list[str]:
@@ -633,7 +633,7 @@ class WebDriverSelenium(WebDriverProxy):
                             (By.CLASS_NAME, "grid-container")
                         )
                     )
-                except Exception:
+                except TimeoutException:
                     logger.warning(
                         "Selenium timed out waiting for dashboard to draw at url %s",
                         url,
