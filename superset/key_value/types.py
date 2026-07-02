@@ -17,7 +17,9 @@
 from __future__ import annotations
 
 import json
+import logging
 import pickle
+import warnings
 from abc import ABC, abstractmethod
 from typing import Any, TypedDict, Union
 from uuid import UUID
@@ -78,10 +80,27 @@ class JsonKeyValueCodec(KeyValueCodec):
 
 
 class PickleKeyValueCodec(KeyValueCodec):
+    """Pickle-based codec. Deprecated due to insecure deserialization risks.
+
+    Use JsonKeyValueCodec instead for safe serialization. pickle.loads() can
+    execute arbitrary code if the stored data is tampered with.
+    """
+
+    def __init__(self) -> None:
+        warnings.warn(
+            "PickleKeyValueCodec is deprecated due to insecure deserialization. "
+            "Use JsonKeyValueCodec instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+
     def encode(self, value: dict[Any, Any]) -> bytes:
         return pickle.dumps(value)
 
     def decode(self, value: bytes) -> dict[Any, Any]:
+        logging.getLogger(__name__).warning(
+            "Deserializing data with pickle is unsafe. Migrate to JsonKeyValueCodec."
+        )
         return pickle.loads(value)  # noqa: S301
 
 
