@@ -98,7 +98,7 @@ def _get_local_branch() -> str | None:
         )
         branch = output.decode().strip()
         return None if branch == "HEAD" else branch
-    except Exception:  # pylint: disable=broad-except
+    except (subprocess.SubprocessError, OSError):
         return None
 
 
@@ -111,5 +111,5 @@ def _get_local_sha() -> str | None:
             timeout=5,
         )
         return output.decode().strip()
-    except Exception:  # pylint: disable=broad-except
+    except (subprocess.SubprocessError, OSError):
         return None

@@ -196,7 +196,7 @@ class AbstractEventLogger(ABC):
                 if actual_user is not None:
                     db.session.add(actual_user)
                     user_id = get_user_id()
-            except Exception as ex:
+            except (AttributeError, SQLAlchemyError) as ex:
                 logging.warning("Failed to add user to db session: %s", ex)
                 user_id = None
         payload = collect_request_payload()

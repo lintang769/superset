@@ -73,9 +73,10 @@ def combine_screenshot_tiles(screenshot_tiles: list[bytes]) -> bytes:
         combined.save(output, format="PNG")
         return output.getvalue()
 
-    except Exception as e:
-        logger.exception("Failed to combine screenshot tiles: %s", e)
-        # Return the first tile as fallback
+    except (OSError, ValueError) as e:
+        logger.warning(
+            "Failed to combine screenshot tiles, returning first tile: %s", e
+        )
         return screenshot_tiles[0]
 
 

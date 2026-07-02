@@ -1481,6 +1481,7 @@ class SqlaTable(
         try:
             return json.loads(self.extra)
         except (TypeError, json.JSONDecodeError):
+            logger.debug("Failed to parse extra JSON for dataset %s", self.id)
             return {}
 
     def get_fetch_values_predicate(

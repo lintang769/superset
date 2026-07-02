@@ -496,8 +496,9 @@ class QueryObject:  # pylint: disable=too-many-instance-attributes
 
                     cache_dict["impersonation_key"] = key
         except AttributeError:
-            # datasource or database do not exist
-            pass
+            logger.debug(
+                "Datasource or database not available for cache key computation"
+            )
 
         cache_key = hash_from_dict(
             cache_dict, default=json_int_dttm_ser, ignore_nan=True
